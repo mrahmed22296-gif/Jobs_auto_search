@@ -150,46 +150,11 @@
     <!-- Theme: end-of-service calculator style (Tajawal, sky + orange) - already applied on main -->
   </head>
   <body>
-    <section
-      id="loginScreen"
-      class="min-h-screen px-4 flex items-center justify-center"
-    >
-      <div
-        class="w-full max-w-md bg-[#ffffff] border border-[#dbeafe] rounded-[28px] p-8 shadow-2xl shadow-[#0c2942]/10 text-center"
-      >
-        <div
-          class="w-16 h-16 mx-auto mb-5 bg-[#0c2942] text-white rounded-2xl grid place-items-center text-2xl font-bold"
-        >
-          ↗
-        </div>
-        <p class="text-[#0369a1] text-xs font-bold tracking-wide">
-          منظّم البحث والتقديم
-        </p>
-        <h1 class="text-2xl font-extrabold mt-2 mb-3">مسار وظيفي أوضح</h1>
-        <p class="text-sm text-slate-500 leading-7 mb-7">
-          جهّز بحثك عن وظائف الكويت والخليج، ونظّم الفرص التي راجعتها في مكان واحد. المصادر الخارجية لم تُربط بعد.
-        </p>
-        <button
-          id="googleBtn"
-          type="button"
-          class="w-full min-h-12 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-sm flex justify-center items-center gap-3 hover:border-[#0369a1]"
-          onclick="loginWithGoogle()"
-        >
-          <span
-            class="w-5 h-5 rounded-full bg-gradient-to-br from-blue-500 via-red-500 to-yellow-400"
-          ></span>
-          تسجيل الدخول بواسطة Google
-        </button>
-        <p class="mt-4 text-xs leading-6 text-slate-400">
-          سجّل الدخول واستخدم الموقع مجاناً وبدون حدود.
-        </p>
-        <p id="loginError" class="hidden mt-4 text-xs text-red-600"></p>
-      </div>
-    </section>
+    <section id="loginScreen" class="hidden"></section>
 
     <section id="subscribeScreen" class="hidden"></section>
 
-    <div id="appScreen" class="hidden min-h-screen">
+    <div id="appScreen" class="min-h-screen">
       <header
         class="sticky top-0 z-30 bg-[#032a4a]/95 backdrop-blur border-b border-[#7dd3fc]/20"
       >
@@ -213,14 +178,7 @@
               <p class="m-0 text-[10px] text-[#bae6fd]">منظّم التقديم الشخصي</p>
             </div>
             <span id="subscriptionStatus" class="hidden"></span>
-            <button
-              id="logoutBtn"
-              type="button"
-              onclick="logout()"
-              class="text-xs text-[#bae6fd] hover:text-white"
-            >
-              تسجيل الخروج
-            </button>
+            
           </div>
         </div>
       </header>
@@ -755,9 +713,7 @@
       function updateUserUI() {
         document.getElementById("userName").textContent =
           currentUser?.displayName || currentUser?.email || "مستخدم";
-        document
-          .getElementById("logoutBtn")
-          .classList.toggle("hidden", !auth || !currentUser?.uid);
+
         updateSubscriptionUI();
         document.getElementById("applicationQuery").value = "";
         document.getElementById("applicationStatusFilter").value = "all";
@@ -767,209 +723,18 @@
         renderApplications();
       }
 
-      function getUsedCodes() {
-        try {
-          const used = JSON.parse(localStorage.getItem("masar_used_activation_codes") || "[]");
-          return Array.isArray(used) ? used.filter(code => typeof code === "string") : [];
-        } catch {
-          return [];
-        }
-      }
-      function isCodeUsed(code) {
-        return getUsedCodes().includes(code);
-      }
-      function markCodeAsUsed(code) {
-        const used = getUsedCodes();
-        if (!used.includes(code)) {
-          used.push(code);
-          localStorage.setItem(
-            "masar_used_activation_codes",
-            JSON.stringify(used),
-          );
-        }
-      }
-      function isSubscribed() {
-        return true;
-      }
-      function setSubscribed(code) {
-        if (!currentUser?.uid) return;
-        localStorage.setItem(`masar_subscribed_${currentUser.uid}`, "true");
-        if (code) markCodeAsUsed(code);
-        updateSubscriptionUI();
-      }
-      function getSearchCount() {
-        return currentUser?.uid
-          ? Number(
-              localStorage.getItem(`masar_search_count_${currentUser.uid}`) ||
-                0,
-            )
-          : 0;
-      }
-      function incrementSearchCount() {
-        if (currentUser?.uid)
-          localStorage.setItem(
-            `masar_search_count_${currentUser.uid}`,
-            String(getSearchCount() + 1),
-          );
-      }
-      function hasFreeSearch() {
-        return isSubscribed() || getSearchCount() < 1;
-      }
-      function updateSubscriptionUI() {
-        const subscribed = isSubscribed();
-        const status = document.getElementById("subscriptionStatus");
-        const hint = document.getElementById("searchLimitHint");
-        if (!status || !hint) return;
-        status.textContent = "مجاني"; hint.textContent = "الاستخدام مجاني وبدون حد."; return;
-        status.textContent = subscribed
-          ? "اشتراك مفعل"
-          : getSearchCount()
-            ? "اشترك للبحث"
-            : "تجربة مجانية";
-        hint.textContent = subscribed
-          ? "اشتراكك مفعل: يمكنك البحث دون حد."
-          : getSearchCount()
-            ? "اكتملت محاولتك المجانية. فعّل الاشتراك لمتابعة البحث."
-            : "لديك محاولة مجانية واحدة. فعّل الاشتراك للبحث غير المحدود.";
-      }
-      function showSubscribeScreen() {
-        return;
-        if (isSubscribed()) return showMessage("اشتراكك مفعل بالفعل.");
-        document.getElementById("appScreen").classList.add("hidden");
-        document
-          .getElementById("subscribeScreen")
-          .classList.replace("hidden", "flex");
-        document.getElementById("activationCode").value = "";
-        document.getElementById("activateMessage").classList.add("hidden");
-      }
-      function backToApp() {
-        document
-          .getElementById("subscribeScreen")
-          .classList.replace("flex", "hidden");
-        document.getElementById("appScreen").classList.remove("hidden");
-      }
-      async function activateCode() {
-        const code = document
-          .getElementById("activationCode")
-          .value.trim()
-          .toUpperCase();
-        const message = document.getElementById("activateMessage");
-        message.classList.remove("hidden");
-        if (!code) {
-          message.className = "mt-3 text-xs font-bold text-red-600";
-          message.textContent = "أدخل كود التفعيل أولاً.";
-          return;
-        }
-        message.className = "mt-3 text-xs font-bold text-slate-500";
-        message.textContent = "جاري التحقق من الكود...";
-        let okCode = false;
-        try {
-          const rr = await fetch("https://mohasaba-online.vercel.app/api/redeem", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ site: "jobs-auto-search", code }),
-          });
-          const rd = await rr.json();
-          okCode = !!(rd && rd.ok);
-        } catch (e) {
-          message.className = "mt-3 text-xs font-bold text-red-600";
-          message.textContent = "تعذر التحقق من الكود. تحقق من الاتصال وأعد المحاولة.";
-          return;
-        }
-        if (!okCode) {
-          message.className = "mt-3 text-xs font-bold text-red-600";
-          message.textContent = "كود التفعيل غير صحيح.";
-          return;
-        }
-        if (isCodeUsed(code)) {
-          message.className = "mt-3 text-xs font-bold text-red-600";
-          message.textContent = "تم استخدام هذا الكود مسبقاً.";
-          return;
-        }
-        if (isSubscribed()) {
-          message.className = "mt-3 text-xs font-bold text-[#0369a1]";
-          message.textContent = "حسابك مفعل بالفعل.";
-          return;
-        }
-        setSubscribed(code);
-        syncUserDoc(true);
-        message.className = "mt-3 text-xs font-bold text-[#0369a1]";
-        message.textContent = "تم تفعيل الاشتراك بنجاح. جاري الرجوع للواجهة...";
-        setTimeout(backToApp, 1100);
-      }
+      function isSubscribed() { return true; }
+      function getSearchCount() { return 0; }
+      function incrementSearchCount() {}
+      function hasFreeSearch() { return true; }
+      function updateSubscriptionUI() {}
+      function showSubscribeScreen() {}
+      function backToApp() {}
       function contactWhatsApp() {
-        const phone = "96560085043";
-        const name = currentUser?.displayName || "";
-        const email = currentUser?.email || "";
-        const text = encodeURIComponent(
-          `السلام عليكم،\nأريد تفعيل الاشتراك في مسار.\nالمبلغ: 1 دينار\nالاسم: ${name}\nالإيميل: ${email}\n\nمرفق إيصال الدفع عبر ومض.`,
-        );
-        window.open(
-          `https://wa.me/${phone}?text=${text}`,
-          "_blank",
-          "noopener,noreferrer",
-        );
+        window.open("https://wa.me/96560085043", "_blank", "noopener,noreferrer");
       }
-
       function initializeAuth() {
-        try {
-          firebase.initializeApp(firebaseConfig);
-          auth = firebase.auth();
-          auth.getRedirectResult().catch(showLoginError);
-          auth.onAuthStateChanged((user) => {
-            currentUser = user;
-            setScreen(Boolean(user));
-            if (user) {
-              updateUserUI();
-              syncUserDoc(false);
-            }
-          });
-        } catch (error) {
-          console.warn("Firebase unavailable", error);
-        }
-      }
-      function showLoginError(error) {
-        const message = document.getElementById("loginError");
-        const code = error?.code || "";
-        if (code === "auth/unauthorized-domain") {
-          message.textContent =
-            "هذا النطاق غير مُضاف إلى Authorized domains في Firebase Authentication.";
-        } else if (code === "auth/popup-closed-by-user") {
-          message.textContent =
-            "تم إغلاق نافذة تسجيل الدخول قبل اكتمال العملية.";
-        } else {
-          message.textContent =
-            error?.message || "تعذر تسجيل الدخول بواسطة Google.";
-        }
-        message.classList.remove("hidden");
-      }
-      function loginWithGoogle() {
-        if (!auth) {
-          document.getElementById("loginError").textContent =
-            "تعذر الاتصال بخدمة تسجيل الدخول. تحقق من إعدادات Firebase.";
-          document.getElementById("loginError").classList.remove("hidden");
-          return;
-        }
-        const button = document.getElementById("googleBtn");
-        const provider = new firebase.auth.GoogleAuthProvider();
-        button.disabled = true;
-        button.classList.add("opacity-60");
-        auth
-          .signInWithPopup(provider)
-          .catch((error) => {
-            if (error?.code === "auth/popup-blocked") {
-              document.getElementById("loginError").textContent =
-                "حظر المتصفح النافذة المنبثقة؛ جاري تحويلك إلى صفحة Google لتسجيل الدخول.";
-              document.getElementById("loginError").classList.remove("hidden");
-              return auth.signInWithRedirect(provider);
-            }
-            throw error;
-          })
-          .catch(showLoginError)
-          .finally(() => {
-            button.disabled = false;
-            button.classList.remove("opacity-60");
-          });
+        setScreen(true);
       }
       function logout() {
         if (auth) auth.signOut();
