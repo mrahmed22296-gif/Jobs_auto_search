@@ -181,86 +181,13 @@
           تسجيل الدخول بواسطة Google
         </button>
         <p class="mt-4 text-xs leading-6 text-slate-400">
-          تسجّل الدخول أولاً، ثم تتوفر لك محاولة بحث مجانية قبل الاشتراك.
+          سجّل الدخول واستخدم الموقع مجاناً وبدون حدود.
         </p>
         <p id="loginError" class="hidden mt-4 text-xs text-red-600"></p>
       </div>
     </section>
 
-    <section
-      id="subscribeScreen"
-      class="hidden min-h-screen px-4 items-center justify-center"
-    >
-      <div
-        class="w-full max-w-md bg-[#ffffff] border border-[#dbeafe] rounded-[28px] p-7 shadow-2xl shadow-[#0c2942]/10 text-center"
-      >
-        <div
-          class="w-14 h-14 mx-auto mb-4 bg-[#f97316] text-white rounded-2xl grid place-items-center text-xl font-bold"
-        >
-          د
-        </div>
-        <p class="text-[#0369a1] text-xs font-bold tracking-wide">
-          اشتراك مسار
-        </p>
-        <h2 class="text-xl font-extrabold mt-2 mb-2">
-          انتهت المحاولة المجانية
-        </h2>
-        <p class="text-sm text-slate-500 leading-7 mb-5">
-          اشترك مقابل <strong class="text-[#f97316]">1 دينار فقط</strong> للوصول
-          إلى البحث غير المحدود وتنظيم طلبات التقديم.
-        </p>
-        <div class="bg-[#f0f9ff] rounded-2xl p-4 border border-[#dbeafe]">
-          <p class="m-0 text-xs font-bold text-[#0c2942]">
-            الدفع عبر ومض (WAMD)
-          </p>
-          <img
-            src="https://i.ibb.co/1GvzKs8r/Whats-App-Image-2026-08-06-at-4-44-31-PM-1.jpg"
-            alt="رمز QR للدفع عبر ومض"
-            class="w-52 max-w-full mx-auto my-3 rounded-xl border border-[#dbeafe]"
-          />
-          <p class="m-0 text-[11px] leading-6 text-slate-500">
-            امسح رمز QR من تطبيق التمويل أون لاين أو أي تطبيق يدعم ومض.
-          </p>
-        </div>
-        <div
-          class="mt-4 text-right bg-[#ffedd5] border border-[#fdba74] rounded-xl p-3 text-[11px] leading-6 text-[#9a3412]"
-        >
-          <strong>خطوات التفعيل:</strong><br />1. ادفع 1 دينار عبر ومض.<br />2.
-          خذ صورة للإيصال وأرسلها عبر واتساب.<br />3. ستصلك رسالة بكود التفعيل.
-        </div>
-        <button
-          type="button"
-          onclick="contactWhatsApp()"
-          class="mt-4 w-full bg-[#25D366] hover:bg-[#1ebc58] text-white rounded-xl py-3 text-sm font-bold"
-        >
-          إرسال إيصال الدفع على واتساب
-        </button>
-        <div class="mt-5 pt-5 border-t border-[#dbeafe]">
-          <p class="m-0 text-xs font-bold text-[#0c2942]">لديك كود تفعيل؟</p>
-          <input
-            id="activationCode"
-            type="text"
-            class="mt-3 w-full text-center uppercase border border-[#dbeafe] rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#0369a1]/20"
-            placeholder="أدخل كود التفعيل"
-          />
-          <button
-            type="button"
-            onclick="activateCode()"
-            class="mt-2 w-full bg-[#0c2942] hover:bg-[#0369a1] text-white rounded-xl py-3 text-sm font-bold"
-          >
-            تفعيل الاشتراك
-          </button>
-          <p id="activateMessage" class="hidden mt-3 text-xs font-bold"></p>
-        </div>
-        <button
-          type="button"
-          onclick="backToApp()"
-          class="mt-4 text-xs text-slate-500 underline underline-offset-4"
-        >
-          العودة لاحقاً
-        </button>
-      </div>
-    </section>
+    <section id="subscribeScreen" class="hidden"></section>
 
     <div id="appScreen" class="hidden min-h-screen">
       <header
@@ -285,14 +212,7 @@
               <p id="userName" class="m-0 text-xs font-bold text-white"></p>
               <p class="m-0 text-[10px] text-[#bae6fd]">منظّم التقديم الشخصي</p>
             </div>
-            <button
-              id="subscriptionBtn"
-              type="button"
-              onclick="showSubscribeScreen()"
-              class="text-[10px] font-bold border border-white/25 bg-white/10 rounded-full px-3 py-1.5 text-white"
-            >
-              <span id="subscriptionStatus">تجربة مجانية</span>
-            </button>
+            <span id="subscriptionStatus" class="hidden"></span>
             <button
               id="logoutBtn"
               type="button"
@@ -514,7 +434,7 @@
               id="searchLimitHint"
               class="mt-4 mb-0 text-[11px] text-slate-400"
             >
-              لديك محاولة مجانية واحدة. فعّل الاشتراك للبحث غير المحدود.
+              الاستخدام مجاني وبدون حد.
             </p>
           </form>
 
@@ -869,11 +789,7 @@
         }
       }
       function isSubscribed() {
-        return Boolean(
-          currentUser?.uid &&
-            localStorage.getItem(`masar_subscribed_${currentUser.uid}`) ===
-              "true",
-        );
+        return true;
       }
       function setSubscribed(code) {
         if (!currentUser?.uid) return;
@@ -904,6 +820,7 @@
         const status = document.getElementById("subscriptionStatus");
         const hint = document.getElementById("searchLimitHint");
         if (!status || !hint) return;
+        status.textContent = "مجاني"; hint.textContent = "الاستخدام مجاني وبدون حد."; return;
         status.textContent = subscribed
           ? "اشتراك مفعل"
           : getSearchCount()
@@ -916,6 +833,7 @@
             : "لديك محاولة مجانية واحدة. فعّل الاشتراك للبحث غير المحدود.";
       }
       function showSubscribeScreen() {
+        return;
         if (isSubscribed()) return showMessage("اشتراكك مفعل بالفعل.");
         document.getElementById("appScreen").classList.add("hidden");
         document
